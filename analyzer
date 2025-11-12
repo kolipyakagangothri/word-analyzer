@@ -1,0 +1,42 @@
+import re
+from collections import Counter
+
+def clean_text(text):
+    text = text.lower()
+    text = re.sub(r'[^a-z\s]', '', text)
+    return text
+
+def extract_keywords(text):
+    words = clean_text(text).split()
+    common_words = {'the','a','an','is','of','and','to','in','for','on','with','at','by','as','from','that','this','it'}
+    keywords = [w for w in words if w not in common_words]
+    return Counter(keywords)
+
+def compare_keywords(resume_text, job_text):
+    resume_keywords = extract_keywords(resume_text)
+    job_keywords = extract_keywords(job_text)
+    resume_set = set(resume_keywords.keys())
+    job_set = set(job_keywords.keys())
+    matched = resume_set.intersection(job_set)
+    score = len(matched) / len(job_set) * 100 if job_set else 0
+    return score, matched
+
+def main():
+    print("=== Resume Keyword Analyzer ===")
+    resume_path = input("Enter path to resume text file: ").strip()
+    job_path = input("Enter path to job description text file: ").strip()
+    try:
+        with open(resume_path, "r", encoding="utf-8") as f:
+            resume_text = f.read()
+        with open(job_path, "r", encoding="utf-8") as f:
+            job_text = f.read()
+    except FileNotFoundError:
+        print("File not found. Please check file paths.")
+        return
+    score, matched = compare_keywords(resume_text, job_text)
+    print(f"\nMatch Score: {score:.2f}%")
+    print("Matched Keywords:")
+    print(", ".join(sorted(matched)))
+
+if __name__ == "__main__":
+    main()
